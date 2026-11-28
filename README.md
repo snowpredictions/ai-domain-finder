@@ -23,7 +23,3 @@ Copy `_env.example` to `.env` for local keys (the `.env` file is ignored by git)
 
 Names are suggestions. A free domain is not a free trademark: check trademark records before you register a name.
 
-## Enabling the daily job
-The workflow file is stored as `ops/mine.workflow.yml`. To switch it on, move it to `.github/workflows/mine.yml`
-(for example with "Add file" on github.com, or after giving your token the `workflow` scope). Until then the website works
-with the data snapshot in `docs/data/`.
