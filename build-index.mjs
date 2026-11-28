@@ -162,7 +162,7 @@ for (const f of files.filter((f) => /^stats.*\.json$/.test(f)).sort()) {
   scanned += s.scanned || 0; runs += s.runs || 0; if ((s.updated || "") > updated) updated = s.updated;
   const cm = tag.match(/^-c-len(\d+)-(\d+)$/);
   const mm = tag.match(/^-([wv])(\d)-len(\d+)-(\d+)$/);
-  const label = /^-d[0-9]+$/.test(tag) ? "Descriptive names (15 categories)" : /^-b[0-9]+$/.test(tag) ? "Short brand names (word + syllable)" : cm ? `Short random, ${cm[1]}-${cm[2]} letters` : mm ? `${mm[2]} word${mm[1] === "v" ? " (curated)" : ""}, ${mm[3]}-${mm[4]} letters` : tag ? `Earlier run, ${tag.slice(4)} letters` : "Earlier archive";
+  const label = /^-d[0-9]+$/.test(tag) ? "Descriptive names (15 categories)" : /^-b[0-9]+$/.test(tag) ? "Short brand names (word + syllable)" : /^-t[0-9]+$/.test(tag) ? "Two English words" : cm ? `Short random, ${cm[1]}-${cm[2]} letters` : mm ? `${mm[2]} word${mm[1] === "v" ? " (curated)" : ""}, ${mm[3]}-${mm[4]} letters` : tag ? `Earlier run, ${tag.slice(4)} letters` : "Earlier archive";
   types[label] = { s: ((types[label] || {}).s || 0) + (s.scanned || 0), f: ((types[label] || {}).f || 0) + found };
   for (const [d, v] of Object.entries(s.history || {})) { (hist[d] ||= { s: 0, f: 0 }); hist[d].s += v.s; hist[d].f += v.f; }
 }
@@ -170,7 +170,7 @@ for (const f of files.filter((f) => /^stats.*\.json$/.test(f)).sort()) {
 // ---- compact tuples ----
 const cats = [], catIdx = new Map();
 const tuple = (x) => { let c = catIdx.get(x.cat || ""); if (c === undefined) { c = cats.length; cats.push(x.cat || ""); catIdx.set(x.cat || "", c); } return [x.n, c, x.s || 0, x.t || "", x.m || "", x.p || (x._parts && x._parts.length > 1 ? x._parts.join("+") : ""), topicMask(x), x.q || 0, x._rand ? 1 : 0, x._dict ? 1 : 0]; };
-for (const x of all) { const r = quality(x); x.q = r.q; x._parts = r.parts || null; x._sense = !!r.sense; x._dict = !BAD_ANY.test(x.n) && dictSplit(x.n); if (/^Short brand/.test(x.cat || "")) { x._rand = false; x.q = Math.max(x.q, 90 - (x.n.length - 6) * 5); } else x._rand = !!r.random && !x._dict && !(x.p && x.p.includes("+") && x.p.split("+").join("") === x.n); } // naam jo hamare apne asli words ke jod se bana hai (p = words) kabhi "random" nahi
+for (const x of all) { const r = quality(x); x.q = r.q; x._parts = r.parts || null; x._sense = !!r.sense; x._dict = !BAD_ANY.test(x.n) && dictSplit(x.n); if (/^Two English/.test(x.cat || "")) { x._rand = false; x.q = Math.max(x.q, 82 - (x.n.length - 7) * 4); } else if (/^Short brand/.test(x.cat || "")) { x._rand = false; x.q = Math.max(x.q, 90 - (x.n.length - 6) * 5); } else x._rand = !!r.random && !x._dict && !(x.p && x.p.includes("+") && x.p.split("+").join("") === x.n); } // naam jo hamare apne asli words ke jod se bana hai (p = words) kabhi "random" nahi
 // clean (q>0) naam pehle: score, phir chhota naam; baaki purane rank se
 // sense wale (q>=60) pehle, unmein sabse zyada score (chhota naam + achha pattern) pehle; phir baaki clean; phir baaki
 all.sort((a, b) => (b.q >= 60) - (a.q >= 60) || (a.q >= 60 ? b.q - a.q || a.n.length - b.n.length : (b.q > 0) - (a.q > 0) || b.q - a.q || rank(b) - rank(a)) || a.n.localeCompare(b.n));

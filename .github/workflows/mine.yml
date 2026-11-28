@@ -27,7 +27,7 @@ jobs:
       - name: Check up to 20,000 names (stops at the limit or after 80 minutes)
         run: node miner.mjs
         env:
-          BRAND: "1"
+          TWO: "1"
           SHARD: "0/1"
           NO_AI: "1"
           CONC: "20"

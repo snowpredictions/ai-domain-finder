@@ -11,7 +11,7 @@ Verisign RDAP service for .com, grouped by topic, and published on a static webs
 - `build-seo.mjs` regenerates the static category and research pages.
 
 ## How it runs
-One GitHub Actions job runs **once a day** (`.github/workflows/mine.yml`), checks at most 20,000 names (`MAX_CHECKS`, about one hour), rebuilds `docs/data/` and commits it. There is no continuous or self-restarting workflow.
+One GitHub Actions job runs **once a day** (`.github/workflows/mine.yml`), joins two common English words at random (like `deen` + `book`), checks at most 20,000 such names (`MAX_CHECKS`, about one hour), rebuilds `docs/data/` and commits it. There is no continuous or self-restarting workflow.
 The website loads its data from its own `data/` folder.
 
 ## Run it yourself

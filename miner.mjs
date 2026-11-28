@@ -16,14 +16,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(here, "data");
 mkdirSync(DATA, { recursive: true });
 // LEN=4..10 -> sirf utne letter ki alag mining (alag files, taaki parallel jobs ke commit na takraayein). LEN nahi to purana mix mode.
-const [LMIN, LMAX] = process.env.DESC ? [10, 20] : process.env.BRAND ? [6, 9] : (process.env.RANGE || "").split("-").map(Number).filter(Boolean).length === 2 ? process.env.RANGE.split("-").map(Number) : [+(process.env.LMIN || 0), +(process.env.LMAX || 0)], LEN = LMIN ? 1 : 0, W = +(process.env.WORDS || 0); // WORDS=1/2/3: naam kitne words ka // LMIN..LMAX = naam ki total letter range
+const [LMIN, LMAX] = process.env.DESC ? [10, 20] : process.env.TWO ? [7, 13] : process.env.BRAND ? [6, 9] : (process.env.RANGE || "").split("-").map(Number).filter(Boolean).length === 2 ? process.env.RANGE.split("-").map(Number) : [+(process.env.LMIN || 0), +(process.env.LMAX || 0)], LEN = LMIN ? 1 : 0, W = +(process.env.WORDS || 0); // WORDS=1/2/3: naam kitne words ka // LMIN..LMAX = naam ki total letter range
 const VOCAB = !!process.env.VOCAB; // VOCAB=1: sirf curated, vetted words (wordlist/brand-words.txt) se chhote, matlab-wale naam
 const COINED = +(process.env.COINED || 0); // COINED=3/4/5: chhote, bolne layak, English jaise naam (invented, Hulu/Canva jaise)
+const TWO = !!process.env.TWO; // TWO=1: koi bhi 2 asli English words jodo (deen + book = deenbook), check karo
 const BRAND = !!process.env.BRAND; // BRAND=1: ek asli word + ek chhota bolne layak syllable (walkru, swimra, mealpo)
 const DESC = !!process.env.DESC;
-const SEEDED = DESC || BRAND; // in modes mein candidate list kabhi dobara nahi chalti: har checked naam yaad rakha jata hai // DESC=1: 15 categories ke lambe, matlab-wale naam (weeklymealplanner, trackmyexpense)
+const SEEDED = DESC || BRAND || TWO; // in modes mein candidate list kabhi dobara nahi chalti: har checked naam yaad rakha jata hai // DESC=1: 15 categories ke lambe, matlab-wale naam (weeklymealplanner, trackmyexpense)
 const [SH_K, SH_N] = (process.env.SHARD || "0/1").split("/").map(Number); // SHARD=k/n: candidate list n hisson mein, ye job k-wa hissa leta hai
-const TAG = DESC ? `-d${SH_K}` : BRAND ? `-b${SH_K}` : COINED ? `-c-len${LMIN}-${LMAX}` : W ? `-${VOCAB ? "v" : "w"}${W}-len${LMIN}-${LMAX}` : LMIN ? `-len${LMIN}-${LMAX}` : "";
+const TAG = DESC ? `-d${SH_K}` : TWO ? `-t${SH_K}` : BRAND ? `-b${SH_K}` : COINED ? `-c-len${LMIN}-${LMAX}` : W ? `-${VOCAB ? "v" : "w"}${W}-len${LMIN}-${LMAX}` : LMIN ? `-len${LMIN}-${LMAX}` : "";
 const F_FOUND = path.join(DATA, `found${TAG}.json`);
 const F_STATS = path.join(DATA, `stats${TAG}.json`);
 const F_CHECKED = path.join(DATA, `checked-ai${TAG}.txt`); // sirf AI ke diye naam
@@ -66,7 +67,7 @@ function seenFiles() { // pehle check ho chuke ya mil chuke naam (taken bhi): do
   const s = new Set(), addTxt = (t) => t.split(NL).forEach((n) => { n = n.trim(); if (n) s.add(n); }), addJson = (t) => { try { for (const x of JSON.parse(t)) if (x && x.n) s.add(x.n); } catch { /* skip */ } };
   for (const d of [path.join(here, "seed"), DATA]) if (existsSync(d)) for (const f of readdirSync(d)) {
     if (f.startsWith("seen") && f.endsWith(".txt")) addTxt(readAny(path.join(d, f)));
-    else if (/^found.*[.]json([.]gz)?$/.test(f) && (d !== DATA || /^found-[db]/.test(f))) addJson(readAny(path.join(d, f)));
+    else if (/^found.*[.]json([.]gz)?$/.test(f) && (d !== DATA || /^found-[dbt]/.test(f))) addJson(readAny(path.join(d, f)));
   }
   return s;
 }
@@ -75,8 +76,29 @@ const F_SEEN = path.join(DATA, `seen${TAG}.txt`), seenBuf = []; // is run mein c
 const learned = (() => { try { return JSON.parse(readFileSync(path.join(DATA, "banks.json"), "utf8")).cats || {}; } catch { return {}; } })();
 const hashOf = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
 const brandWords = () => { try { const t = readFileSync(path.join(here, "wordlist", "brand-words.txt"), "utf8"), out = []; for (const h of ["nature", "animals"]) { const i = t.indexOf("# --- " + h); if (i < 0) continue; const j = t.indexOf("# ---", i + 5); out.push(...t.slice(i, j < 0 ? undefined : j).split(NL).filter((l) => !l.startsWith("#")).join(" ").split(/\s+/).filter(Boolean)); } return out; } catch { return []; } };
+// ---- TWO mode: koi bhi 2 aam English words (words.txt ke top words) jodkar naam ----
+const BAN = /(sex|porn|nude|naked|rape|fuck|shit|cunt|nazi|slut|whore|dick|cock|penis|vagina|anal|boob|tits|piss|poop|fart|kill|dead|death|blood|murder|suicide|cancer|terror|bomb|drug|slave|hate|hell|damn|scam|fraud|abuse|racist|gay|jew|negro|nigg)/;
+const FUNC = new Set("the and for but not you all any can had her was one our out day get has him his how man new now old see two way who boy did its let put say she too use that with have this from they will would could might shall there their what about which when your said each make like time very just than them been more some into only other then these over such also back after first well even most much many must where those both here down should because being through while does done doing going gets goes".split(" "));
+// Names of people and places are not product words: leave them out
+const NAMES = new Set("john mary tom joe jack anna david james paul peter mark michael robert william george henry jane lisa linda susan sarah emma anne ben dan sam max alex kim lee ray roy ted tim bob bill jim jon don ron ian ann amy ada eva eve ivy joy kate katie nick nancy helen betty carol dave steve scott brian kevin jason chris adam andy carl eric frank gary harry jerry larry terry tony paris texas india china japan korea russia africa europe asia london tokyo berlin rome spain italy france cuba peru chile egypt iran iraq israel syria turkey greece sweden norway poland brazil mexico canada texas utah ohio iowa idaho kansas maine york jersey boston dallas miami denver chicago vegas phoenix seattle atlanta austin muslim jewish arab asian christ jesus allah god bible church pope".split(" "));
+const POOR = new Set("behalf surely sought easier equal accept began fetish moore phil likely rather indeed within beyond across toward until upon whom whose maybe quite either neither though although unless whether already almost always never often seldom ever perhaps thus hence".split(" "));
+function twoWordCandidates(count) {
+  const raw = readAny(path.join(here, "wordlist", "words.txt")).split(NL).map((w) => w.trim().toLowerCase()), all = new Set(raw);
+  const ok = (w) => /^[a-z]{3,7}$/.test(w) && !FUNC.has(w) && !NAMES.has(w) && !POOR.has(w) && !BAN.test(w) && !/(ing|ed|ly)$/.test(w) && !(w.endsWith("s") && all.has(w.slice(0, -1)));
+  const common = raw.slice(0, 6000).filter((w) => /^[a-z]{3,6}$/.test(w) && ok(w));
+  const txt = readAny(path.join(here, "wordlist", "brand-words.txt")), curated = [...new Set(txt.split(NL).filter((l) => !l.startsWith("#")).join(" ").split(/\s+/).map((w) => w.toLowerCase()).filter((w) => /^[a-z]{3,7}$/.test(w) && ok(w)))];
+  const out = new Map(); let guard = 0;
+  while (out.size < count && guard++ < count * 40) {
+    const a = curated[Math.floor(Math.random() * curated.length)], c = Math.random() < 0.8 ? common[Math.floor(Math.random() * common.length)] : curated[Math.floor(Math.random() * curated.length)];
+    const flip = Math.random() < 0.5, x = flip ? a : c, y = flip ? c : a, n = x + y; // har naam mein ek saaf curated word
+    if (x === y || n.length < 7 || n.length > 13 || x.includes(y) || y.includes(x) || /(.)\1\1/.test(n) || BAN.test(n) || done.has(n) || out.has(n)) continue;
+    out.set(n, { n, cat: "Two English words", p: x + "+" + y });
+  }
+  return [...out.values()];
+}
 const PAIRS = (() => {
   if (SEEDED) { // deterministic shuffle, phir shard (naam ke hash se, taaki do shard kabhi ek naam na lein)
+    if (TWO) return twoWordCandidates((MAXC || 20000) + 4000).map((x) => [x.n, "", { cat: x.cat, topic: "", p: x.p }]); // naye random jode (done mein jo hain unhe chhod kar)
     const arr = (DESC ? descCandidates(learned) : shortBrandCandidates(learned, brandWords())).filter((x) => !done.has(x.n)), rnd = mulberry(20261114);
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
     return arr.filter((x) => hashOf(x.n) % SH_N === SH_K).map((x) => [x.n, "", { cat: x.cat, topic: x.topic, p: x.p }]);
@@ -243,7 +265,7 @@ async function registry(n) {
   return "unknown";
 }
 function score(n, cat) {
-  let sc = cat.startsWith("Short brand") ? 88 : cat.startsWith("AI") ? 92 : cat.startsWith("Coined") ? 85 : cat.startsWith("Curated") ? 80 : 72;
+  let sc = cat.startsWith("Two English") ? 86 : cat.startsWith("Short brand") ? 88 : cat.startsWith("AI") ? 92 : cat.startsWith("Coined") ? 85 : cat.startsWith("Curated") ? 80 : 72;
   sc -= Math.abs(n.length - 11) * 1.5; if (/[xzqj]/.test(n)) sc -= 3; return Math.round(sc);
 }
 function save() {
