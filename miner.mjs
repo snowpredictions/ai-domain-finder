@@ -39,6 +39,8 @@ let MODEL = process.env.NVIDIA_MODEL || "nvidia/llama-3.3-nemotron-super-49b-v1"
 const MINUTES = +(process.env.MINE_MINUTES || 12);
 const PRODUCT = process.env.PRODUCT || "an AI automation SaaS that runs a company's marketing, content and sales on autopilot";
 const CONC = +(process.env.CONC || 20);
+const MAXC = +(process.env.MAX_CHECKS || 0); // MAX_CHECKS=20000: is run mein itne naam check karke ruk jao (daily limit)
+let runChecked = 0;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readJson = (f, d) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return d; } };
@@ -255,19 +257,19 @@ const t0 = Date.now(), deadline = t0 + MINUTES * 60000;
 let sinceSave = 0, newFree = 0;
 console.log(`Miner shuru: ${MINUTES} min, model=${MODEL}, AI key ${KEY ? "hai" : "NAHI"}, compound candidates=${PAIRS.length}, pehle se free=${found.length}`);
 async function worker(queue) {
-  while (queue.length && Date.now() < deadline) {
+  while (queue.length && Date.now() < deadline && !(MAXC && runChecked >= MAXC)) {
     const { n, cat, m, p: pp, topic: tp } = queue.shift();
     if (have.has(n)) continue;
     const dns = await dnsHas(`${n}.com`);
     const r = dns === true ? "taken" : await registry(n);
     if (r === "unknown") continue;
-    stats.scanned++; sinceSave++; bump("s"); if (SEEDED) seenBuf.push(n);
+    stats.scanned++; runChecked++; sinceSave++; bump("s"); if (SEEDED) seenBuf.push(n);
     if (r === "free") { have.add(n); found.push({ n, cat, s: score(n, cat), t: new Date().toISOString().slice(0, 10), ...(m ? { m } : {}), ...(pp ? { p: pp } : {}), ...(tp ? { topic: tp } : {}) }); newFree++; bump("f"); console.log("FREE", n + ".com", `(${cat})`); }
     if (sinceSave >= 300) { sinceSave = 0; save(); }
     await sleep(60);
   }
 }
-while (Date.now() < deadline) {
+while (Date.now() < deadline && !(MAXC && runChecked >= MAXC)) {
   let batch = await aiBatch();
   batch = [...batch, ...dictBatch(batch.length ? 40 : 120)];
   if (!batch.length) { console.log(PAIRS.length ? "Candidate list poori ho gayi (sab check ho chuke): ye job ab naya kuch nahi karega." : "Is job ke liye kuch nahi bacha."); break; }

@@ -1,8 +1,8 @@
-name: Daily mining
+name: Daily availability check
 
-# One small job, once a day (plus a manual button). No matrix, no self-restarting loop,
-# no extra branches. It checks a limited number of names against the public .com registry,
-# rebuilds the site data and commits it, which triggers one site deployment.
+# One job, once a day (plus a manual button). No matrix, no self-restarting loop, no extra branches.
+# It checks at most 20,000 names against the public .com registry (about one hour), rebuilds the site
+# data and commits it once, which triggers one site deployment.
 on:
   schedule:
     - cron: "23 3 * * *"
@@ -18,20 +18,21 @@ concurrency:
 jobs:
   mine:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check a limited batch of short brand names (20 minutes at most)
+      - name: Check up to 20,000 names (stops at the limit or after 80 minutes)
         run: node miner.mjs
         env:
           BRAND: "1"
           SHARD: "0/1"
           NO_AI: "1"
-          CONC: "6"
-          MINE_MINUTES: "20"
+          CONC: "20"
+          MAX_CHECKS: "20000"
+          MINE_MINUTES: "80"
       - name: Build the site data
         run: |
           node build-index.mjs
