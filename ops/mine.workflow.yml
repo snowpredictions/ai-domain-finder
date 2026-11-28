@@ -1,0 +1,45 @@
+name: Daily mining
+
+# One small job, once a day (plus a manual button). No matrix, no self-restarting loop,
+# no extra branches. It checks a limited number of names against the public .com registry,
+# rebuilds the site data and commits it, which triggers one site deployment.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mining
+  cancel-in-progress: false
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check a limited batch of short brand names (20 minutes at most)
+        run: node miner.mjs
+        env:
+          BRAND: "1"
+          SHARD: "0/1"
+          NO_AI: "1"
+          CONC: "6"
+          MINE_MINUTES: "20"
+      - name: Build the site data
+        run: |
+          node build-index.mjs
+          mkdir -p docs/data
+          cp data/all.json.gz data/summary.json docs/data/
+      - name: Save the results
+        run: |
+          git config user.name "domain-miner"
+          git config user.email "domain-miner@users.noreply.github.com"
+          git add data docs/data
+          if git diff --cached --quiet; then echo "nothing new"; else git commit -m "Daily data update"; git push; fi

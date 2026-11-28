@@ -1,0 +1,11 @@
+.env
+node_modules/
+tmp/
+results/
+BACKUP*/
+promotion video/
+# built every run, published to docs/data (not tracked in data/)
+data/all.json
+data/all.json.gz
+data/summary.json
+data/watch.json

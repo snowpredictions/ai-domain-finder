@@ -1,0 +1,18 @@
+{
+ "scanned": 129,
+ "free": 68,
+ "runs": 1,
+ "cursor": 240,
+ "aiOk": 0,
+ "aiFail": 0,
+ "updated": "2026-11-28T09:23:14.864Z",
+ "history": {
+  "2026-11-28": {
+   "s": 129,
+   "f": 68
+  }
+ },
+ "len": "6-9",
+ "words": "any",
+ "model": "nvidia/llama-3.3-nemotron-super-49b-v1"
+}

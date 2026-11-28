@@ -1,0 +1,41 @@
+# untakendomain.com
+
+> Free finder of .com domain names that are still unregistered. A miner checks candidate names against the live .com registry (Verisign RDAP) all day and publishes the free ones, grouped by topic. It also tracks short 2, 3 and 4 letter .com names that are close to expiring.
+
+Key facts:
+- Every listed name was unregistered when checked; availability can change at any moment, so confirm at a registrar.
+- All 676 two-letter and all 17,576 three-letter .com names are already registered (checked November 2026). Descriptive 2-4 word names are free about 9 times in 10.
+- We do not sell domains. Buy links open a registrar.
+
+## Main pages
+- [Finder](https://untakendomain.com/): search and filter all available names by topic, type, length and date found
+- [Domain names by category](https://untakendomain.com/domain-names): hand-written guides with unregistered .com ideas
+- [Are 2, 3 and 4 letter .com domains available?](https://untakendomain.com/research/short-com-availability): original availability data
+
+## Categories
+- [Food and recipe domain names](https://untakendomain.com/domain-names/food-and-recipe)
+- [Travel domain names](https://untakendomain.com/domain-names/travel)
+- [Finance and budget domain names](https://untakendomain.com/domain-names/finance-and-budget)
+- [Health and wellness domain names](https://untakendomain.com/domain-names/health-and-wellness)
+- [Fitness and workout domain names](https://untakendomain.com/domain-names/fitness-and-workout)
+- [Education and study domain names](https://untakendomain.com/domain-names/education-and-study)
+- [Pets domain names](https://untakendomain.com/domain-names/pets)
+- [Home and household domain names](https://untakendomain.com/domain-names/home-and-household)
+- [Music domain names](https://untakendomain.com/domain-names/music)
+- [Real estate and rental domain names](https://untakendomain.com/domain-names/real-estate-and-rental)
+- [Freelance and invoicing domain names](https://untakendomain.com/domain-names/freelance-and-invoicing)
+- [Business and startup domain names](https://untakendomain.com/domain-names/business-and-startup)
+- [Sales and marketing domain names](https://untakendomain.com/domain-names/sales-and-marketing)
+- [AI and automation domain names](https://untakendomain.com/domain-names/ai-and-automation)
+- [Social and chat domain names](https://untakendomain.com/domain-names/social-and-chat)
+- [Content and media domain names](https://untakendomain.com/domain-names/content-and-media)
+- [Shop and e-commerce domain names](https://untakendomain.com/domain-names/shop-and-ecommerce)
+- [Nature and outdoors domain names](https://untakendomain.com/domain-names/nature-and-outdoors)
+- [Speed and power domain names](https://untakendomain.com/domain-names/speed-and-power)
+
+## Company
+- [About](https://untakendomain.com/about)
+- [Privacy](https://untakendomain.com/privacy)
+- [Terms](https://untakendomain.com/terms)
+- [Disclaimer](https://untakendomain.com/disclaimer)
+- [Contact](https://untakendomain.com/contact)
